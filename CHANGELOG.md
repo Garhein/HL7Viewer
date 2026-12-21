@@ -7,6 +7,7 @@
 - Nombre d'occurrences trouvées par la recherche : exclusion des conteneurs de valeur des cibles de la recherche.
 - Champ `MSH-2` exclu du contrôle de cardinalité : faux positif dû au caractère d'encodage `~`.
 - Remplacement du terme `Opcional` par `Optionnel`.
+- Export Excel des erreurs/avertissements : ajout de la valeur.
 
 ### Évolutions
 
@@ -14,10 +15,10 @@
   - Modification du visuel ;
   - Visible si un fichier est sélectionné et s'il y a des erreurs ou avertissement.
 - Améliorations sur la présentation du tiroir des erreurs et avertissements :
-  - Modification du titre ;
+  - Retrait du titre ;
   - Remplacement du bouton de fermeture par une icône ;
   - Fermeture avec la touche `Echap`
-  - Boutons `Tout`, `Erreurs` et `Avertissements` remplacés par des onglets ;
+  - Boutons `Tout`, `Erreurs` et `Avertissements` remplacés par des onglets, remplaçant le titre.
   - Ajout du nombre sur chaque onglet.
 - Affichage des détails de l'erreur ou de l'avertissement au niveau de l'élément concerné dans l'arbre.
 - Champs interdits : seule la ligne d'entête est sur fond rouge.

@@ -20,6 +20,7 @@
   - Boutons `Tout`, `Erreurs` et `Avertissements` remplacés par des onglets ;
   - Ajout du nombre sur chaque onglet.
 - Affichage des détails de l'erreur ou de l'avertissement au niveau de l'élément concerné dans l'arbre.
+- Champs interdits : seule la ligne d'entête est sur fond rouge.
 
 ## 1.0.0 — 19 décembre 2026
 

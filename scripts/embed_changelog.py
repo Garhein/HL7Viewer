@@ -19,6 +19,7 @@ def parse_changelog(text: str) -> list[dict[str, object]]:
     versions: list[dict[str, object]] = []
     current: dict[str, object] | None = None
     section: str | None = None
+    last_item: dict[str, object] | None = None
 
     for raw_line in text.splitlines():
         line = raw_line.strip()
@@ -34,6 +35,7 @@ def parse_changelog(text: str) -> list[dict[str, object]]:
             }
             versions.append(current)
             section = None
+            last_item = None
         elif line.startswith("### "):
             if current is None:
                 raise ValueError("Une section doit appartenir à une version.")
@@ -44,12 +46,23 @@ def parse_changelog(text: str) -> list[dict[str, object]]:
                 section = "evolutions"
             else:
                 raise ValueError(f"Section non reconnue : {line}")
-        elif line.startswith("- "):
+            last_item = None
+        elif match := re.match(r"^(\s*)[-*]\s+(.+)$", raw_line):
             if current is None or section is None:
                 raise ValueError(f"Élément sans section de version : {line}")
-            items = current[section]
-            assert isinstance(items, list)
-            items.append(line[2:].strip())
+            indent = len(match.group(1).expandtabs(2))
+            item: dict[str, object] = {"text": match.group(2).strip(), "children": []}
+            if indent == 0:
+                items = current[section]
+                assert isinstance(items, list)
+                items.append(item)
+                last_item = item
+            elif last_item is not None:
+                children = last_item["children"]
+                assert isinstance(children, list)
+                children.append(item)
+            else:
+                raise ValueError(f"Sous-élément sans élément parent : {line}")
 
     if not versions:
         raise ValueError("Aucune version trouvée dans CHANGELOG.md.")
@@ -62,7 +75,7 @@ def parse_changelog(text: str) -> list[dict[str, object]]:
 def render_block(versions: list[dict[str, object]]) -> str:
     data = json.dumps(versions, ensure_ascii=False, separators=(",", ":"))
     return f'''{START}
-const releaseNotes={data};const currentVersion=releaseNotes[0]?.version||'';const releaseDialog=$('#releaseDialog'),releaseContent=$('#releaseContent'),releaseButton=$('#releaseNotesButton'),releaseNewIndicator=$('#releaseNewIndicator');$('#releaseCurrentVersion').textContent=currentVersion;try{{releaseNewIndicator.hidden=localStorage.getItem('xal-hl7-viewer-release-seen')===currentVersion}}catch{{releaseNewIndicator.hidden=false}}releaseContent.innerHTML=releaseNotes.map((release,index)=>`<details class="release-version" ${{index===0?'open':''}}><summary><h3>Version ${{esc(release.version)}}<span class="release-date">${{esc(release.date)}}</span></h3><svg class="release-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>${{release.corrections.length?`<div class="release-group"><h4><span class="release-badge correction">Correction</span></h4><ul class="release-list">${{release.corrections.map(item=>`<li><span>${{esc(item)}}</span></li>`).join('')}}</ul></div>`:''}}${{release.evolutions.length?`<div class="release-group"><h4><span class="release-badge evolution">Évolution</span></h4><ul class="release-list">${{release.evolutions.map(item=>`<li><span>${{esc(item)}}</span></li>`).join('')}}</ul></div>`:''}}</details>`).join('');releaseButton.onclick=()=>{{releaseNewIndicator.hidden=true;try{{localStorage.setItem('xal-hl7-viewer-release-seen',currentVersion)}}catch{{}}releaseDialog.showModal()}};$('#releaseClose').onclick=()=>releaseDialog.close();releaseDialog.onclick=e=>{{if(e.target===releaseDialog)releaseDialog.close()}};
+const releaseNotes={data};const currentVersion=releaseNotes[0]?.version||'';const releaseDialog=$('#releaseDialog'),releaseContent=$('#releaseContent'),releaseButton=$('#releaseNotesButton'),releaseNewIndicator=$('#releaseNewIndicator');const releaseText=text=>String(text).split(/(`[^`]+`)/g).map(part=>part.startsWith('`')&&part.endsWith('`')?`<span class="release-code-badge">${{esc(part.slice(1,-1))}}</span>`:esc(part)).join('');const releaseList=items=>`<ul class="release-list">${{items.map(item=>`<li><span>${{releaseText(item.text)}}</span>${{item.children.length?releaseList(item.children):''}}</li>`).join('')}}</ul>`;$('#releaseCurrentVersion').textContent=currentVersion;try{{releaseNewIndicator.hidden=localStorage.getItem('xal-hl7-viewer-release-seen')===currentVersion}}catch{{releaseNewIndicator.hidden=false}}releaseContent.innerHTML=releaseNotes.map((release,index)=>`<details class="release-version" ${{index===0?'open':''}}><summary><h3>Version ${{esc(release.version)}}<span class="release-date">${{esc(release.date)}}</span></h3><svg class="release-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary>${{release.corrections.length?`<div class="release-group"><h4><span class="release-badge correction">Correction</span></h4>${{releaseList(release.corrections)}}</div>`:''}}${{release.evolutions.length?`<div class="release-group"><h4><span class="release-badge evolution">Évolution</span></h4>${{releaseList(release.evolutions)}}</div>`:''}}</details>`).join('');releaseButton.onclick=()=>{{releaseNewIndicator.hidden=true;try{{localStorage.setItem('xal-hl7-viewer-release-seen',currentVersion)}}catch{{}}releaseDialog.showModal()}};$('#releaseClose').onclick=()=>releaseDialog.close();releaseDialog.onclick=e=>{{if(e.target===releaseDialog)releaseDialog.close()}};
 {END}'''
 
 

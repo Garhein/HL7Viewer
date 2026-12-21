@@ -1,9 +1,30 @@
 # Notes de version
 
-## 1.0 — 19 décembre 2026
+## 1.0.1 — 21 décembre 2026
+
+### Corrections
+
+- Nombre d'occurrences trouvées par la recherche : exclusion des conteneurs de valeur des cibles de la recherche.
+- Champ `MSH-2` exclu du contrôle de cardinalité : faux positif dû au caractère d'encodage `~`.
+- Remplacement du terme `Opcional` par `Optionnel`.
 
 ### Évolutions
 
-- Première version de HL7 Viewer pour charger et parcourir des messages HL7 au format ER7.
+- Amélioration sur la gestion du bouton d'ouverture du tiroir des erreurs/avertissements :
+  - Modification du visuel ;
+  - Visible si un fichier est sélectionné et s'il y a des erreurs ou avertissement.
+- Améliorations sur la présentation du tiroir des erreurs et avertissements :
+  - Modification du titre ;
+  - Remplacement du bouton de fermeture par une icône ;
+  - Fermeture avec la touche `Echap`
+  - Boutons `Tout`, `Erreurs` et `Avertissements` remplacés par des onglets ;
+  - Ajout du nombre sur chaque onglet.
+- Affichage des détails de l'erreur ou de l'avertissement au niveau de l'élément concerné dans l'arbre.
+
+## 1.0.0 — 19 décembre 2026
+
+### Évolutions
+
+- Première version de HL7 Viewer pour charger et parcourir des messages HL7 au format `ER7`.
 - Affichage structuré des segments, champs, répétitions, composants et sous-composants, avec leurs métadonnées.
 - Recherche dans la structure et le contenu du message, avec navigation entre les occurrences.

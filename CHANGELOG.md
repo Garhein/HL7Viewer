@@ -14,6 +14,7 @@
   - Ajout d’infobulles sur les champs, composants et sous-composants, avec leur notation et leurs métadonnées ;
   - Affichage des informations du champ parent au survol d’un composant ou sous-composant ;
   - Clic sur un élément de l’onglet `Brut` pour le retrouver dans l’arbre.
+- Chargement d'exemples supplémentaires : PAM A01, A02, A03 et ORU R01.
 
 ## 1.1.0 — 21 décembre 2026
 

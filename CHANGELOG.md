@@ -5,8 +5,15 @@
 ### Évolutions
 
 - Ajout d’une modale pour coller un message HL7 brut et l’ajouter à la liste.
-  - Vérification que le segment d’entête `MSH` est le premier segment du message.
+  - Vérification que le segment d’entête `MSH` est le premier segment du message ;
   - Effacement du contenu de la modale à son ouverture et à sa fermeture.
+- Améliorations de l’affichage du message dans l’onglet `Brut` :
+  - Soulignement rouge des champs en erreur et orange des champs avec avertissement ;
+  - Coloration des séparateurs HL7 selon les repères ;
+  - Suppression du cadre au survol ;
+  - Ajout d’infobulles sur les champs, composants et sous-composants, avec leur notation et leurs métadonnées ;
+  - Affichage des informations du champ parent au survol d’un composant ou sous-composant ;
+  - Clic sur un élément de l’onglet `Brut` pour le retrouver dans l’arbre.
 
 ## 1.1.0 — 21 décembre 2026
 

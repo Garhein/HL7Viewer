@@ -1,6 +1,14 @@
 # Notes de version
 
-## 1.0.1 — 21 décembre 2026
+## 1.2.0 — 23 décembre 2026
+
+### Évolutions
+
+- Ajout d’une modale pour coller un message HL7 brut et l’ajouter à la liste.
+  - Vérification que le segment d’entête `MSH` est le premier segment du message.
+  - Effacement du contenu de la modale à son ouverture et à sa fermeture.
+
+## 1.1.0 — 21 décembre 2026
 
 ### Corrections
 

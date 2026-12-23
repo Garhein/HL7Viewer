@@ -48,6 +48,36 @@ for code,n,length,typ,usage,card,table,name in ihe_row.findall(pam_lines):
  clean_name=name.rstrip().removesuffix('*').strip()
  entry.update({'name':clean_name,'type':typ,'length':length,'usage':usage,'card':card,'table':table or '', 'source':'IHE France PAM 2.11.2'})
  entry['repeat']='Y' if card.endswith('*') or (card[card.find('..')+2:-1].isdigit() and int(card[card.find('..')+2:-1])>1) else ''
+# Some IHE tables identify fields by sequence number only (rather than SEG-n).
+# Associate each such table with the nearest preceding segment heading and retain
+# its explicit type, length, usage and cardinality.
+seq_header=re.compile(r'(?im)^\s*SEQ(?:\s+LEN)?\s+DT\s+(?:Usage\s+Card\.|OPT\s+R\s+P/#)')
+seq_row=re.compile(r'^\s*(\d+)\s+(\d+)\s+([A-Z][A-Z0-9]{0,5})\s+([A-Z]{1,2})\s+(\[\d+\.\.(?:\d+|\*)\])(?:\s+(?:(\d{4})\s+)?(.*?))?\s*$',re.M)
+seq_repeat_row=re.compile(r'^\s*(\d+)\s+(\d+)\s+([A-Z][A-Z0-9]{0,5})\s+([A-Z]{1,2})\s+(?:([Y])\s+)?(?:(\d{4}(?:/\d{4})?)\s+)?(\d{5})\s+(.*?)\s*$',re.M)
+seq_tables=list(seq_header.finditer(pam_lines))
+for i, header in enumerate(seq_tables):
+ before=pam_lines[max(0,header.start()-1800):header.start()]
+ segment_heads=list(re.finditer(r'\bSegment\s+([A-Z0-9]{3})\b',before,re.I))
+ if not segment_heads: continue
+ code=segment_heads[-1].group(1).upper()
+ table_end=seq_tables[i+1].start() if i+1<len(seq_tables) else len(pam_lines)
+ last_n=0
+ if re.search(r'OPT\s+R\s+P/#',header.group(0),re.I):
+  for row in seq_repeat_row.finditer(pam_lines,header.start(),table_end):
+   n,length,typ,usage,repeat,table,_item,_name=row.groups(); n=int(n)
+   if n==1 and last_n: break
+   last_n=n; upper='*' if repeat else '1'; card=f"[{1 if usage=='R' else 0}..{upper}]"
+   entry=overlays.setdefault(code,{}).setdefault(str(n),{})
+   entry.update({'type':typ,'length':length,'usage':usage,'card':card,'repeat':'Y' if repeat else '', 'table':table or '', 'source':'IHE France PAM 2.11.2'})
+  continue
+ for row in seq_row.finditer(pam_lines,header.start(),table_end):
+  n,length,typ,usage,card,table,_name=row.groups()
+  n=int(n)
+  if n==1 and last_n: break
+  last_n=n; n=str(n); entry=overlays.setdefault(code,{}).setdefault(n,{})
+  entry.update({'type':typ,'length':length,'usage':usage,'card':card,'table':table or entry.get('table',''),'source':'IHE France PAM 2.11.2'})
+  upper=card[card.find('..')+2:-1]
+  entry['repeat']='Y' if upper=='*' or (upper.isdigit() and int(upper)>1) else ''
 # Preserve extension segments that do not exist in the base standard.
 for code, fields in overlays.items():
  if code not in data['segments'] and code.startswith('Z'):

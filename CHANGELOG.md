@@ -2,6 +2,10 @@
 
 ## 1.2.0 — 23 décembre 2026
 
+### Corrections
+
+- Extraction des métadonnées des segments `ROL`, `NK1`.
+
 ### Évolutions
 
 - Ajout d’une modale pour coller un message HL7 brut et l’ajouter à la liste.
@@ -15,6 +19,7 @@
   - Affichage des informations du champ parent au survol d’un composant ou sous-composant ;
   - Clic sur un élément de l’onglet `Brut` pour le retrouver dans l’arbre.
 - Chargement d'exemples supplémentaires : PAM A01, A02, A03 et ORU R01.
+- Extraction des métadonnées des segments `ZBE`, `ZFA`, `ZFV`, `ZFM`, `ZFD` et `ZFS`.
 
 ## 1.1.0 — 21 décembre 2026
 
